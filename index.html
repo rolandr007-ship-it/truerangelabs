@@ -1108,37 +1108,44 @@
         },
         createSubscription: function(data, actions) {
           return actions.subscription.create({
-            plan_id: planId
+            plan_id: planId,
+            custom_id: currentSession?.user?.id || ''
           });
         },
         onApprove: async function(data, actions) {
           const notice = document.getElementById('paypalNotice');
           notice.classList.remove('hidden');
-
-          if (currentSession) {
-            notice.textContent = `Verifying your ${tierLabel} subscription with PayPal...`;
-            try {
-              const syncRes = await fetch('/api/paypal-sync', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${currentSession.access_token}`
-                },
-                body: JSON.stringify({ subscriptionID: data.subscriptionID })
-              });
-              const syncData = await syncRes.json();
-              if (syncRes.ok) {
-                notice.textContent = `${tierLabel} is now active on your account! Subscription ID: ${data.subscriptionID}`;
-              } else {
-                notice.textContent = `Payment received (ID: ${data.subscriptionID}), but sync returned: ${syncData.error || 'Please refresh or contact support@truerangelabs.com'}.`;
-              }
-            } catch (_) {
-              notice.textContent = `Payment approved (ID: ${data.subscriptionID}). Refresh the page to load your ${tierLabel} quota.`;
-            }
-          } else {
-            notice.textContent = `Subscription approved (ID: ${data.subscriptionID}). Log in or sign up above with your email to link ${tierLabel} access.`;
-          }
+          notice.textContent = `Verifying your ${tierLabel} subscription (${data.subscriptionID}) with PayPal...`;
           notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+          const { data: sessionData } = await sb.auth.getSession();
+          const activeSession = sessionData?.session || currentSession;
+
+          if (!activeSession?.access_token) {
+            notice.textContent = `Subscription approved (ID: ${data.subscriptionID}). Refresh the page or log in to load your ${tierLabel} access.`;
+            return;
+          }
+
+          try {
+            const syncRes = await fetch('/api/paypal-sync', {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${activeSession.access_token}`
+              },
+              body: JSON.stringify({ subscriptionID: data.subscriptionID })
+            });
+            const syncData = await syncRes.json().catch(() => ({}));
+            if (syncRes.ok) {
+              document.getElementById('dropzoneError').classList.add('hidden');
+              notice.textContent = `${tierLabel} is now active on your account! (ID: ${data.subscriptionID})`;
+            } else {
+              notice.textContent = `Payment approved (ID: ${data.subscriptionID}), syncing via webhook... (${syncData.error || syncRes.status})`;
+            }
+          } catch (_) {
+            notice.textContent = `Payment approved (ID: ${data.subscriptionID}). Refresh the page in a few seconds to load ${tierLabel}.`;
+          }
         }
       }).render(`#paypal-button-container-${planId}`);
     }
