@@ -21,21 +21,44 @@
     details > summary::-webkit-details-marker { display: none; }
 
     @media print {
-      body * { visibility: hidden; }
-      #resultsContainer, #resultsContainer * { visibility: visible; }
+      html, body {
+        visibility: visible !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      body > *:not(#upload) {
+        display: none !important;
+      }
+      #upload > *:not(.max-w-5xl) {
+        display: none !important;
+      }
+      #upload .max-w-5xl > *:not(#resultsContainer) {
+        display: none !important;
+      }
+      #pricing,
+      [id^="paypal-button-container-"],
+      iframe[src*="paypal.com"],
+      .no-print {
+        display: none !important;
+      }
+      #resultsContainer,
+      #resultsContainer * {
+        visibility: visible !important;
+      }
       #resultsContainer {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
         max-width: 100% !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
       }
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
+      .print-only {
+        display: block !important;
+      }
     }
   </style>
 </head>
