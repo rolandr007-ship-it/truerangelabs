@@ -94,6 +94,7 @@ export default async function handler(req, res) {
     const eventType = event.event_type || '';
     const resource = event.resource || {};
     const subscriptionId = resource.id || '';
+    const customUserId = (resource.custom_id || '').trim();
     const subscriberEmail = (resource.subscriber?.email_address || '').trim().toLowerCase();
 
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
@@ -113,6 +114,23 @@ export default async function handler(req, res) {
 
         if (error) {
           console.error('Supabase downgrade by subscription ID failed:', error.message);
+        } else if (Array.isArray(data) && data.length > 0) {
+          updatedRows = data;
+        }
+      }
+
+      if (updatedRows.length === 0 && customUserId) {
+        const { data, error } = await supabaseAdmin
+          .from('profiles')
+          .update({
+            plan: 'free',
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', customUserId)
+          .select('id, email, plan');
+
+        if (error) {
+          console.error('Supabase downgrade by custom_id failed:', error.message);
         } else if (Array.isArray(data) && data.length > 0) {
           updatedRows = data;
         }
@@ -145,14 +163,65 @@ export default async function handler(req, res) {
     if (eventType === 'BILLING.SUBSCRIPTION.ACTIVATED' || eventType === 'BILLING.SUBSCRIPTION.RE-ACTIVATED') {
       const mappedPlan = PLAN_ID_TO_TIER[resource.plan_id];
       if (mappedPlan && subscriptionId) {
-        await supabaseAdmin
-          .from('profiles')
-          .update({
-            plan: mappedPlan,
-            paypal_subscription_id: subscriptionId,
-            updated_at: new Date().toISOString()
-          })
-          .eq('paypal_subscription_id', subscriptionId);
+        const updatePayload = {
+          plan: mappedPlan,
+          paypal_subscription_id: subscriptionId,
+          updated_at: new Date().toISOString()
+        };
+
+        let activatedRows = [];
+
+        // 1. Primary lookup: Supabase user UUID passed via custom_id at checkout
+        if (customUserId) {
+          const { data, error } = await supabaseAdmin
+            .from('profiles')
+            .update(updatePayload)
+            .eq('id', customUserId)
+            .select('id, email, plan');
+
+          if (error) {
+            console.error('Supabase activation by custom_id failed:', error.message);
+          } else if (Array.isArray(data) && data.length > 0) {
+            activatedRows = data;
+          }
+        }
+
+        // 2. Secondary lookup: existing paypal_subscription_id (if /api/paypal-sync ran first)
+        if (activatedRows.length === 0) {
+          const { data, error } = await supabaseAdmin
+            .from('profiles')
+            .update(updatePayload)
+            .eq('paypal_subscription_id', subscriptionId)
+            .select('id, email, plan');
+
+          if (error) {
+            console.error('Supabase activation by subscription ID failed:', error.message);
+          } else if (Array.isArray(data) && data.length > 0) {
+            activatedRows = data;
+          }
+        }
+
+        // 3. Fallback lookup: subscriber email address
+        if (activatedRows.length === 0 && subscriberEmail) {
+          const { data, error } = await supabaseAdmin
+            .from('profiles')
+            .update(updatePayload)
+            .ilike('email', subscriberEmail)
+            .select('id, email, plan');
+
+          if (error) {
+            console.error('Supabase activation by email failed:', error.message);
+          } else if (Array.isArray(data)) {
+            activatedRows = data;
+          }
+        }
+
+        return res.status(200).json({
+          received: true,
+          event_type: eventType,
+          activated_users: activatedRows.length,
+          plan: mappedPlan
+        });
       }
     }
 
