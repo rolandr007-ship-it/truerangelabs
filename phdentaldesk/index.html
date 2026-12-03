@@ -1,1 +1,1853 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHDentalDesk — Philippine Dental Clinic Intake & Recall SaaS (PHDentalDesk.com)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes scanline {
+      0% { top: 0%; opacity: 0.25; }
+      50% { top: 92%; opacity: 0.95; }
+      100% { top: 0%; opacity: 0.25; }
+    }
+    .animate-scanline {
+      animation: scanline 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
 
+  <!-- TOP HEADER & MODE SWITCHER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="activity" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">PH<span class="text-teal-600">DentalDesk</span></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+              PHDENTALDESK.COM
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">Zero-Paper Intake & Automated Hygiene Recall for PH Clinics</p>
+        </div>
+      </div>
+
+      <!-- Central Mode Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shadow-inner">
+        <button id="btn-mode-reception" type="button" onclick="switchMode('reception')"
+          class="relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-slate-900 shadow-sm cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-teal-600"></i>
+          <span>Receptionist Dashboard</span>
+          <span id="new-checkin-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full animate-bounce">
+            +1 New
+          </span>
+        </button>
+
+        <button id="btn-mode-kiosk" type="button" onclick="switchMode('kiosk')"
+          class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer">
+          <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i>
+          <span>Patient QR Check-In</span>
+        </button>
+      </div>
+
+      <!-- Clinic Status Badge -->
+      <div class="hidden sm:flex items-center gap-2.5">
+        <button type="button" onclick="scrollToPhPricing()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition shadow-2xs cursor-pointer">
+          <i data-lucide="tag" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>PH Plans (₱699/mo)</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 pl-3 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90">
+          <div class="text-right">
+            <p class="text-xs font-bold text-slate-900">Taguig Smile Dental</p>
+            <p class="text-[10px] text-emerald-600 font-semibold flex items-center justify-end gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+              PHDentalDesk.com Live
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP PLATFORM OVERVIEW & CORE UTILITIES BANNER                         -->
+  <!-- ===================================================================== -->
+  <section id="platform-overview-section" class="bg-gradient-to-b from-white via-teal-50/35 to-slate-50 border-b border-slate-200/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+      <!-- Header Row with Collapse/Expand Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-teal-600 text-white shadow-2xs">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>What is PHDentalDesk.com?</span>
+          </span>
+          <span class="text-xs font-semibold text-slate-500">
+            Philippine Dental Intake, Folder OCR &amp; Hygiene Recall SaaS • Zero PMS Replacement Required
+          </span>
+        </div>
+
+        <button id="btn-toggle-overview" type="button" onclick="toggleOverviewBanner()"
+          class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer">
+          <i id="icon-toggle-overview" data-lucide="chevron-up" class="w-3.5 h-3.5 text-teal-600"></i>
+          <span id="label-toggle-overview">Collapse Overview</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Content Body -->
+      <div id="platform-overview-body" class="mt-4 space-y-5">
+        <!-- Product Value Proposition & Quick Action Pills -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-3xl">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              Eliminate paper clipboards, digitize legacy filing cabinets, and fill empty hygiene chairs automatically—built for Philippine dental clinics.
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Built for busy solo and multi-chair dental clinics across the Philippines, <strong class="text-slate-900">PHDentalDesk (PHDentalDesk.com)</strong> replaces stacks of manila patient folders with a 60-second mobile QR check-in and AI chart scanner. Every intake automatically highlights critical medical allergies before a patient sits in the chair while texting overdue 6-month cleaning patients to recover lost hygiene revenue.
+            </p>
+          </div>
+
+          <!-- Quick Action Jump Pills -->
+          <div class="flex flex-wrap lg:flex-col gap-2 shrink-0">
+            <button type="button" onclick="switchMode('kiosk')"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition shadow-xs cursor-pointer">
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+              <span>Try Patient QR Kiosk</span>
+            </button>
+            <button type="button" onclick="switchMode('reception'); openOcrModal();"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">
+              <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+              <span>Test AI Folder Scanner</span>
+            </button>
+            <button type="button" onclick="switchMode('reception'); switchDashboardTab('recall');"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
+              <i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i>
+              <span>Preview SMS Recall Engine</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Core Utilities Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Utility 1 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-teal-300 transition space-y-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">Utility 01</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Zero-App QR &amp; Tablet Kiosk Check-In</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Patients scan <span class="font-semibold text-slate-800">phdentaldesk.com/checkin/taguig-smile</span> or use a lobby iPad to complete medical history, allergies, HMO details, and e-signatures in under 60 seconds.
+            </p>
+          </div>
+
+          <!-- Utility 2 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-indigo-300 transition space-y-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="scan-line" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">Utility 02</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">AI Paper Folder Digitizer (OCR)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Snap a photo of existing manila patient folders or handwritten index cards to automatically extract patient records, medications, and allergy warnings into a searchable digital queue.
+            </p>
+          </div>
+
+          <!-- Utility 3 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-amber-300 transition space-y-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Utility 03</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">ChairFill Automated Hygiene Recall</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Identifies patients overdue for 6-month cleanings and sends 2-tap PH SMS &amp; Viber booking reminders to fill empty chair slots and recover lost hygiene revenue.
+            </p>
+          </div>
+
+          <!-- Utility 4 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-rose-300 transition space-y-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Utility 04</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Chairside Medical Alert &amp; Chart Triage</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Automatically flags critical risks (Penicillin allergies, blood thinners, latex sensitivities) in high-contrast badges so hygienists and dentists review charts safely before treatment.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: RECEPTIONIST DASHBOARD                                        -->
+  <!-- ===================================================================== -->
+  <main id="view-reception" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Top Action Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Front Desk Command Center</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Monitor real-time QR check-ins, digitize legacy paper charts with AI OCR, and fill overdue hygiene chairs.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openOcrModal()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition shadow-sm cursor-pointer">
+          <i data-lucide="scan-line" class="w-4 h-4 text-teal-400"></i>
+          <span>Simulate Paper Folder Scan (AI OCR)</span>
+        </button>
+        <button type="button" onclick="switchMode('kiosk')"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition shadow-xs cursor-pointer">
+          <i data-lucide="smartphone" class="w-4 h-4 text-teal-600"></i>
+          <span>Open QR Kiosk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Check-Ins</p>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-checkins" class="text-3xl font-extrabold text-slate-900">12</span>
+            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">100% Digital</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">Zero paper clipboards used today</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+          <i data-lucide="user-check" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Medical Alerts Flagged</p>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-alerts" class="text-3xl font-extrabold text-rose-600">3</span>
+            <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">High Priority</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">Auto-highlighted before chair seating</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overdue Hygiene Recalls</p>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-recalls-due" class="text-3xl font-extrabold text-amber-600">5</span>
+            <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">6+ Mos Due</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">Extracted from inactive folders</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Recall Revenue Recovered</p>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span id="kpi-revenue" class="text-3xl font-extrabold text-emerald-600">₱18,500</span>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">This Week</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">From 2-tap SMS &amp; Viber recall links</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <span class="font-extrabold text-lg">₱</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SUB-NAVIGATION TABS -->
+    <div class="border-b border-slate-200 flex items-center justify-between flex-wrap gap-3">
+      <nav class="flex space-x-6 overflow-x-auto" aria-label="Dashboard Tabs">
+        <button id="tab-queue" type="button" onclick="switchDashboardTab('queue')"
+          class="border-b-2 border-teal-600 py-3 px-1 text-sm font-semibold text-teal-700 flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>Live Check-In &amp; Folder Queue</span>
+          <span id="queue-count-pill" class="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-0.5 rounded-full">5</span>
+        </button>
+
+        <button id="tab-recall" type="button" onclick="switchDashboardTab('recall')"
+          class="border-b-2 border-transparent py-3 px-1 text-sm font-medium text-slate-500 hover:text-slate-700 hover:border-slate-300 flex items-center gap-2 whitespace-nowrap cursor-pointer">
+          <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+          <span>ChairFill Hygiene Recall Engine</span>
+          <span id="recall-count-pill" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">6</span>
+        </button>
+      </nav>
+
+      <div class="pb-2 sm:pb-0 flex items-center gap-1.5 text-xs text-slate-500">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-600"></i>
+        <span>Click any patient row to inspect digital chart</span>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: LIVE CHECK-IN & FOLDER QUEUE                               -->
+    <!-- ================================================================= -->
+    <div id="panel-queue" class="space-y-4">
+      <!-- Search & Filter Toolbar -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="queue-search" type="text" oninput="renderQueue()" placeholder="Search patient name, visit reason, or medical alert..."
+            class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition" />
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto">
+          <button type="button" onclick="setQueueFilter('all')" id="filter-all"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+            All Patients
+          </button>
+          <button type="button" onclick="setQueueFilter('alerts')" id="filter-alerts"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Medical Alerts Only
+          </button>
+          <button type="button" onclick="setQueueFilter('ocr')" id="filter-ocr"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">
+            AI Scanned Folders
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Queue Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-5">Patient &amp; Intake Source</th>
+                <th class="py-3.5 px-4">Visit Reason</th>
+                <th class="py-3.5 px-4">Medical Alert Flags</th>
+                <th class="py-3.5 px-4">Insurance / HMO</th>
+                <th class="py-3.5 px-4">Chair Status</th>
+                <th class="py-3.5 px-5 text-right">Chart</th>
+              </tr>
+            </thead>
+            <tbody id="patient-queue-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: CHAIRFILL HYGIENE RECALL ENGINE                            -->
+    <!-- ================================================================= -->
+    <div id="panel-recall" class="hidden space-y-5">
+      <!-- Recall Engine Hero Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>PHDentalDesk Automated SMS &amp; Viber Recall Engine</span>
+          </div>
+          <h2 class="text-xl font-bold tracking-tight">Convert Paper Recall Lists into Booked Hygiene Chairs</h2>
+          <p class="text-sm text-slate-300">
+            Automatically text patients 6+ months overdue for cleanings or unfinished crowns with a 2-tap mobile booking link. One booked oral prophylaxis (₱1,500) pays for an entire month of PHDentalDesk.
+          </p>
+        </div>
+
+        <div class="shrink-0">
+          <button id="btn-batch-blast" type="button" onclick="runBatchRecallBlast()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 transition shadow-lg shadow-teal-500/20 cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Batch SMS Recalls</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Split: Overdue Patients Table + Live Phone SMS Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Left 2 Columns: Overdue Patients List -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Overdue Hygiene &amp; Unscheduled Treatment List</h3>
+              <p class="text-xs text-slate-500">Click any row to preview their personalized 2-tap SMS reminder</p>
+            </div>
+            <span id="recall-potential-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              Unbooked Potential: ₱13,500
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Patient</th>
+                  <th class="py-3 px-4">Overdue Reason</th>
+                  <th class="py-3 px-4">Est. Value</th>
+                  <th class="py-3 px-4">SMS Status</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recall-tbody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Phone SMS Preview Mockup -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4 sticky top-24">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Live Patient SMS Preview</h3>
+                <p class="text-[11px] text-slate-500">2-Tap Mobile Slot Claim</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">SMS Active</span>
+          </div>
+
+          <!-- Phone Frame -->
+          <div class="bg-slate-900 rounded-[28px] p-3 shadow-inner border-4 border-slate-800">
+            <div class="bg-slate-100 rounded-[20px] p-3.5 space-y-3 min-h-[290px] flex flex-col justify-between">
+              <div>
+                <!-- Phone Header -->
+                <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200/80">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">TS</div>
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">Taguig Smile Dental</p>
+                      <p class="text-[10px] text-emerald-600 font-semibold">via PHDentalDesk.com • SMS</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] text-slate-400">Just now</span>
+                </div>
+
+                <!-- Message Bubble -->
+                <div class="bg-white rounded-2xl rounded-tl-sm p-3 shadow-xs border border-slate-200/60 text-xs text-slate-700 leading-relaxed space-y-2">
+                  <p id="sms-preview-body">
+                    Hi <strong class="text-slate-900">Sarah Jenkins</strong>! It’s been 7 mos since your last visit with Dr. Santos at Taguig Smile Dental. 🦷
+                  </p>
+                  <p id="sms-preview-procedure" class="text-slate-600">
+                    We saved a Thursday slot for your <strong>Oral Prophylaxis + Dental Exam (₱1,500)</strong>. Tap below to confirm in 2 taps:
+                  </p>
+                  <div class="pt-1">
+                    <span class="inline-block w-full text-center py-1.5 px-3 rounded-lg bg-teal-50 text-teal-700 font-semibold border border-teal-200 text-[11px]">
+                      phdentaldesk.com/book/taguig-smile
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Simulate Patient Booking Button -->
+              <div class="pt-2 border-t border-slate-200/80">
+                <button id="btn-simulate-patient-book" type="button" onclick="simulatePatientBookedSelected()"
+                  class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Simulate Patient Booking</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- PHILIPPINE PESO (₱) SUBSCRIPTION PRICING & LOCAL PAYMENT SECTION  -->
+    <!-- ================================================================= -->
+    <section id="ph-pricing-section" class="pt-6 border-t border-slate-200/90 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>PHDentalDesk.com • Philippine Clinic SaaS Plans</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Simple Per-Branch Pricing in Philippine Pesos (₱)</h2>
+          <p class="text-sm text-slate-600 max-w-2xl">
+            No per-user fees, no expensive server setup, and no long-term lock-in. One returning hygiene patient covers your entire monthly subscription.
+          </p>
+        </div>
+
+        <!-- Monthly vs Annual (1 Month Free) Toggle -->
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto">
+          <button id="btn-billing-monthly" type="button" onclick="setBillingCycle('monthly')"
+            class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer">
+            Monthly
+          </button>
+          <button id="btn-billing-annual" type="button" onclick="setBillingCycle('annual')"
+            class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 cursor-pointer">
+            <span>Annual</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-emerald-100 text-emerald-800">1 Mo Free</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Pricing Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- PLAN 1: STARTER (SOLO CLINIC) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">Starter • Solo Clinic</span>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-2">Paperless Intake &amp; Folder Digitizer</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Ideal for solo dental practitioners transitioning off paper index cards.</p>
+              </div>
+            </div>
+
+            <div class="pt-2 pb-3 border-b border-slate-100">
+              <div class="flex items-baseline gap-1.5">
+                <span id="price-starter-amount" class="text-4xl font-extrabold text-slate-900">₱699</span>
+                <span id="price-starter-period" class="text-sm font-semibold text-slate-500">/ month</span>
+              </div>
+              <p id="price-starter-subtext" class="text-xs text-emerald-700 font-semibold mt-1">
+                Or ₱7,689/year billed annually (Save ₱699 — 1 Month Free)
+              </p>
+            </div>
+
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span><strong>1 Clinic Branch</strong> with unlimited staff &amp; dentist accounts</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span>Unlimited Patient QR &amp; Tablet Kiosk Check-Ins</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span><strong>200 AI Paper-Folder OCR Scans / month</strong></span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span>Automatic Medical Alert &amp; Allergy Flags</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span><strong>5 GB</strong> encrypted cloud chart storage (RA 10173 ready)</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openTrialModal('Starter (Solo Clinic)', '₱699/mo')"
+            class="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer">
+            Start 14-Day Free Trial — Starter
+          </button>
+        </div>
+
+        <!-- PLAN 2: GROWTH (MULTI-CHAIR — MOST POPULAR) -->
+        <div class="relative bg-white rounded-2xl border-2 border-teal-600 shadow-md p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div class="absolute -top-3.5 right-6">
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-teal-600 text-white shadow-xs">
+              <i data-lucide="star" class="w-3 h-3 fill-current"></i>
+              <span>Most Popular</span>
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Growth • Multi-Chair</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-2">Complete Recall, X-Ray &amp; HMO Suite</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Built for busy multi-chair clinics maximizing 6-month recall bookings.</p>
+            </div>
+
+            <div class="pt-2 pb-3 border-b border-slate-100">
+              <div class="flex items-baseline gap-1.5">
+                <span id="price-growth-amount" class="text-4xl font-extrabold text-slate-900">₱1,299</span>
+                <span id="price-growth-period" class="text-sm font-semibold text-slate-500">/ month</span>
+              </div>
+              <p id="price-growth-subtext" class="text-xs text-emerald-700 font-semibold mt-1">
+                Or ₱14,289/year billed annually (Save ₱1,299 — 1 Month Free)
+              </p>
+            </div>
+
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>Up to <strong>5 Dental Chairs</strong> + everything in Starter</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span><strong>150 PH SMS Credits / month</strong> + unlimited Viber &amp; Messenger recall links</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span><strong>1,000 AI Paper-Folder OCR Scans / month</strong></span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>Dental X-Ray &amp; Radiograph Storage (<strong>25 GB</strong>)</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>HMO / LOA Tracking (Maxicare, Intellicare, Medicard)</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openTrialModal('Growth (Multi-Chair)', '₱1,299/mo')"
+            class="w-full py-3.5 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-teal-600/20 cursor-pointer">
+            Start 14-Day Free Trial — Growth
+          </button>
+        </div>
+      </div>
+
+      <!-- Local Philippine Payment Badges -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-0.5">
+          <p class="text-xs font-extrabold text-slate-900">Flexible Philippine Payment Options via PayMongo</p>
+          <p class="text-xs text-slate-500">Pay easily using your clinic's preferred e-wallet or bank transfer after your 14-day free trial.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-50 text-sky-700 border border-sky-200">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span> GCash
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Maya
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> QR Ph
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+            BPI / BDO Transfer
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PATIENT QR CHECK-IN (TABLET KIOSK & MOBILE VIEW)              -->
+  <!-- ===================================================================== -->
+  <section id="view-kiosk" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Kiosk Simulator Top Bar -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Stylized Inline SVG QR Code -->
+        <div class="w-12 h-12 rounded-xl bg-slate-900 p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+          <svg viewBox="0 0 36 36" class="w-full h-full fill-white" aria-label="QR Code">
+            <rect x="2" y="2" width="10" height="10" rx="1.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <rect x="5" y="5" width="4" height="4"/>
+            <rect x="24" y="2" width="10" height="10" rx="1.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <rect x="27" y="5" width="4" height="4"/>
+            <rect x="2" y="24" width="10" height="10" rx="1.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <rect x="5" y="27" width="4" height="4"/>
+            <rect x="15" y="4" width="3" height="3"/>
+            <rect x="16" y="10" width="4" height="4"/>
+            <rect x="4" y="15" width="4" height="3"/>
+            <rect x="11" y="16" width="5" height="4"/>
+            <rect x="20" y="15" width="4" height="4"/>
+            <rect x="28" y="16" width="5" height="3"/>
+            <rect x="15" y="23" width="4" height="4"/>
+            <rect x="23" y="22" width="4" height="4"/>
+            <rect x="29" y="26" width="5" height="5"/>
+            <rect x="17" y="30" width="6" height="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Front Desk QR Standee</span>
+            <span class="text-xs text-slate-400 hidden sm:inline">phdentaldesk.com/checkin/taguig-smile</span>
+          </div>
+          <h2 class="text-base font-extrabold text-slate-900 mt-0.5">60-Second Paperless Patient Check-In</h2>
+          <p class="text-xs text-slate-500">Complete below—your entry syncs live to the Receptionist Dashboard.</p>
+        </div>
+      </div>
+
+      <!-- Device Frame Width Toggle -->
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+        <button id="btn-frame-tablet" type="button" onclick="setKioskFrame('tablet')"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer">
+          <i data-lucide="tablet" class="w-3.5 h-3.5 text-teal-600"></i>
+          <span>Tablet Kiosk</span>
+        </button>
+        <button id="btn-frame-mobile" type="button" onclick="setKioskFrame('mobile')"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Mobile Phone</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KIOSK DEVICE CONTAINER -->
+    <div id="kiosk-device-wrapper" class="mx-auto transition-all duration-300 max-w-2xl">
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
+
+        <!-- Kiosk Progress Header -->
+        <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-5 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-teal-100">Welcome to Taguig Smile Dental</p>
+              <h3 class="text-xl font-extrabold mt-0.5">Express Digital Check-In</h3>
+            </div>
+            <span id="kiosk-step-indicator" class="px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-xs">
+              Step 1 of 3
+            </span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full bg-teal-900/30 h-1.5 rounded-full mt-4 overflow-hidden">
+            <div id="kiosk-progress-bar" class="bg-white h-full rounded-full transition-all duration-300" style="width: 33.33%"></div>
+          </div>
+        </div>
+
+        <!-- Kiosk Form Body -->
+        <form id="kiosk-intake-form" onsubmit="submitKioskCheckIn(event)" class="p-6 sm:p-8">
+
+          <!-- STEP 1: PERSONAL DETAILS & VISIT REASON -->
+          <div id="kiosk-step-1" class="space-y-5">
+            <div>
+              <h4 class="text-base font-bold text-slate-900">1. Patient &amp; Appointment Details</h4>
+              <p class="text-xs text-slate-500">Please confirm your contact information so we can pull up your chart.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Full Legal Name *</label>
+                <input id="patient-name" type="text" required placeholder="e.g., Maria Clara Santos"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date of Birth *</label>
+                <input id="patient-dob" type="date" required value="1992-05-14"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number (for SMS / Viber Recall) *</label>
+                <input id="patient-phone" type="tel" required placeholder="0917 123 4567"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Reason for Today's Visit *</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="selectVisitReason('6-Month Hygiene Cleaning')"
+                  class="reason-btn p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 text-left transition cursor-pointer">
+                  <div class="text-xs font-bold text-slate-900">6-Month Cleaning</div>
+                  <div class="text-[11px] text-slate-500">Oral prophylaxis &amp; exam</div>
+                </button>
+                <button type="button" onclick="selectVisitReason('Toothache / Emergency')"
+                  class="reason-btn p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer">
+                  <div class="text-xs font-bold text-slate-900">Toothache / Pain</div>
+                  <div class="text-[11px] text-slate-500">Urgent dental evaluation</div>
+                </button>
+                <button type="button" onclick="selectVisitReason('Crown / Filling Procedure')"
+                  class="reason-btn p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer">
+                  <div class="text-xs font-bold text-slate-900">Crown / Pasta</div>
+                  <div class="text-[11px] text-slate-500">Scheduled treatment</div>
+                </button>
+                <button type="button" onclick="selectVisitReason('New Patient Exam')"
+                  class="reason-btn p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer">
+                  <div class="text-xs font-bold text-slate-900">New Patient</div>
+                  <div class="text-[11px] text-slate-500">First visit &amp; X-rays</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button type="button" onclick="goToKioskStep(2)"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                <span>Next: Medical Safety Check</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: MEDICAL ALERTS & ALLERGY SCREENING -->
+          <div id="kiosk-step-2" class="hidden space-y-5">
+            <div>
+              <h4 class="text-base font-bold text-slate-900">2. Rapid Medical Alert Screening</h4>
+              <p class="text-xs text-slate-500">Tap any conditions or allergies that apply to you so our dental team is alerted immediately.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="medical-alert-pills">
+              <button type="button" data-alert="Penicillin Allergy" onclick="toggleMedicalAlert(this)"
+                class="med-pill flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-rose-300 text-left transition cursor-pointer">
+                <span class="text-sm font-semibold text-slate-800">Penicillin / Antibiotic Allergy</span>
+                <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs check-dot"></span>
+              </button>
+
+              <button type="button" data-alert="Blood Thinners" onclick="toggleMedicalAlert(this)"
+                class="med-pill flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-rose-300 text-left transition cursor-pointer">
+                <span class="text-sm font-semibold text-slate-800">Taking Blood Thinners</span>
+                <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs check-dot"></span>
+              </button>
+
+              <button type="button" data-alert="Latex Sensitivity" onclick="toggleMedicalAlert(this)"
+                class="med-pill flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-rose-300 text-left transition cursor-pointer">
+                <span class="text-sm font-semibold text-slate-800">Latex Sensitivity</span>
+                <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs check-dot"></span>
+              </button>
+
+              <button type="button" data-alert="High Blood Pressure" onclick="toggleMedicalAlert(this)"
+                class="med-pill flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-rose-300 text-left transition cursor-pointer">
+                <span class="text-sm font-semibold text-slate-800">High Blood Pressure / Heart</span>
+                <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs check-dot"></span>
+              </button>
+
+              <button type="button" data-alert="Pregnant / Nursing" onclick="toggleMedicalAlert(this)"
+                class="med-pill flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-white hover:border-rose-300 text-left transition cursor-pointer">
+                <span class="text-sm font-semibold text-slate-800">Pregnant or Nursing</span>
+                <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs check-dot"></span>
+              </button>
+
+              <button type="button" id="pill-none" onclick="toggleMedicalNone()"
+                class="flex items-center justify-between p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-left transition cursor-pointer">
+                <span class="text-sm font-bold text-emerald-900">None of the Above</span>
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Current Medications or Additional Notes (Optional)</label>
+              <input id="patient-med-notes" type="text" placeholder="e.g., Daily aspirin, sensitive upper left molar..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500" />
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button type="button" onclick="goToKioskStep(1)"
+                class="px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition cursor-pointer">
+                Back
+              </button>
+              <button type="button" onclick="goToKioskStep(3)"
+                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                <span>Next: HMO &amp; Signature</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: HMO / PAYMENT & DIGITAL SIGNATURE -->
+          <div id="kiosk-step-3" class="hidden space-y-5">
+            <div>
+              <h4 class="text-base font-bold text-slate-900">3. HMO / Payment &amp; Digital Signature</h4>
+              <p class="text-xs text-slate-500">Verify your HMO provider or self-pay option and sign below to complete check-in.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">HMO / Payment Provider</label>
+                <select id="patient-insurance"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                  <option value="Maxicare">Maxicare</option>
+                  <option value="Intellicare">Intellicare</option>
+                  <option value="Medicard">Medicard</option>
+                  <option value="PhilCare">PhilCare</option>
+                  <option value="Cocolife">Cocolife</option>
+                  <option value="Self-Pay (Cash / GCash)">Self-Pay (Cash / GCash)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">HMO Card / LOA Number (Optional)</label>
+                <input id="patient-policy" type="text" placeholder="e.g., MAX-8849201"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500" />
+              </div>
+            </div>
+
+            <!-- Interactive HTML5 Canvas Signature Pad -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-slate-700">Patient Signature (Sign with finger or mouse) *</label>
+                <button type="button" onclick="clearSignaturePad()" class="text-xs font-semibold text-teal-600 hover:text-teal-700 cursor-pointer">
+                  Clear Signature
+                </button>
+              </div>
+              <div class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50/70 overflow-hidden relative">
+                <canvas id="signature-canvas" class="w-full h-32 block touch-none cursor-crosshair"></canvas>
+                <span id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                  Sign inside this box
+                </span>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="hipaa-consent" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300" />
+              <span class="text-xs text-slate-600 leading-snug">
+                I confirm my medical history is accurate and consent to treatment &amp; Data Privacy Act (RA 10173) electronic record keeping.
+              </span>
+            </label>
+
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button type="button" onclick="goToKioskStep(2)"
+                class="px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition cursor-pointer">
+                Back
+              </button>
+              <button type="submit"
+                class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Complete Check-In</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: CHECK-IN SUCCESS SCREEN -->
+          <div id="kiosk-step-success" class="hidden py-6 text-center space-y-4">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+              <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-xl font-extrabold text-slate-900">You’re All Checked In!</h4>
+              <p id="kiosk-success-msg" class="text-sm text-slate-600 max-w-md mx-auto">
+                Thank you! Your digital chart and medical alerts have been sent directly to the front desk. Please have a seat.
+              </p>
+            </div>
+            <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button type="button" onclick="switchMode('reception')"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-teal-400"></i>
+                <span>View Live Entry on Receptionist Dashboard</span>
+              </button>
+              <button type="button" onclick="resetKioskForm()"
+                class="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                Check In Another Patient
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: PATIENT DIGITAL CHART & ALERT CLEARANCE            -->
+  <!-- ===================================================================== -->
+  <div id="drawer-patient" class="hidden fixed inset-0 z-50 overflow-hidden">
+    <div onclick="closePatientDrawer()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+      <!-- Drawer Header -->
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="drawer-source-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-teal-100 text-teal-800">QR Check-In</span>
+            <span id="drawer-time" class="text-xs text-slate-400">10:15 AM</span>
+          </div>
+          <h3 id="drawer-name" class="text-lg font-extrabold text-slate-900 mt-1">Patient Name</h3>
+          <p id="drawer-meta" class="text-xs text-slate-500">DOB: 1990-04-12 • 0917 555 0192</p>
+        </div>
+        <button type="button" onclick="closePatientDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Content -->
+      <div class="p-6 flex-1 overflow-y-auto space-y-5">
+        <!-- Medical Alerts Section -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Clinical &amp; Medical Alerts</p>
+          <div id="drawer-alerts-container" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Visit & HMO Card -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-500">Visit Reason</span>
+            <span id="drawer-reason" class="font-bold text-slate-900">6-Month Cleaning</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-500">HMO / Payment</span>
+            <span id="drawer-insurance" class="font-bold text-slate-900">Maxicare</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-500">Card / LOA ID</span>
+            <span id="drawer-policy" class="font-mono font-semibold text-slate-700">MAX-883920</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-500">Chair Status</span>
+            <span id="drawer-status" class="font-bold text-teal-700">Checked In</span>
+          </div>
+        </div>
+
+        <!-- Intake Notes -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Extracted Chart &amp; Intake Notes</p>
+          <div id="drawer-notes" class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/70 text-xs text-slate-700 leading-relaxed">
+            No additional notes recorded.
+          </div>
+        </div>
+
+        <!-- Digital Signature Verification -->
+        <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="file-signature" class="w-4 h-4 text-emerald-600"></i>
+            <div>
+              <p class="text-xs font-bold text-slate-800">RA 10173 &amp; Treatment Consent</p>
+              <p class="text-[11px] text-slate-500">Digitally signed &amp; timestamped</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Verified</span>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-5 border-t border-slate-200 bg-slate-50 flex items-center gap-3">
+        <button type="button" onclick="markClearedForChair()"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Mark Cleared for Chair</span>
+        </button>
+        <button type="button" onclick="closePatientDrawer()"
+          class="py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AI PAPER FOLDER OCR SCANNER SIMULATION                         -->
+  <!-- ===================================================================== -->
+  <div id="modal-ocr" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">AI Paper Folder Digitizer (OCR)</h3>
+            <p class="text-[11px] text-slate-500">Snap legacy manila folders &amp; extract medical alerts</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeOcrModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Sample Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Sample Paper Chart from Filing Cabinet:</label>
+          <select id="ocr-sample-select" onchange="updateOcrPreviewCard()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-indigo-500">
+            <option value="0">Manila Folder #1042 — Arthur Pendelton (Handwritten Blood Thinner Alert)</option>
+            <option value="1">Manila Folder #0894 — Evelyn Harper (Penicillin + Latex Allergy)</option>
+            <option value="2">Manila Folder #1189 — Marcus Vance (High Blood Pressure Note)</option>
+          </select>
+        </div>
+
+        <!-- Simulated Paper Document Preview with Scan Laser -->
+        <div class="relative rounded-xl border-2 border-amber-200/80 bg-amber-50/60 p-4 font-mono text-xs text-slate-700 space-y-2 overflow-hidden">
+          <div id="ocr-scan-laser" class="hidden absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-teal-500 to-transparent shadow-[0_0_12px_#14b8a6] animate-scanline"></div>
+          <div class="flex justify-between text-[11px] text-amber-800 font-bold border-b border-amber-200/80 pb-1">
+            <span>PHYSICAL DENTAL RECORD • ARCHIVE</span>
+            <span id="ocr-doc-id">Folder #1042</span>
+          </div>
+          <p><strong>PATIENT:</strong> <span id="ocr-doc-name">Arthur Pendelton</span></p>
+          <p><strong>DOB:</strong> <span id="ocr-doc-dob">1958-03-14</span></p>
+          <p><strong>HMO / PLAN:</strong> <span id="ocr-doc-ins">Maxicare (ID: MAX-99402)</span></p>
+          <p class="text-rose-700 font-bold"><strong>ALERT NOTE:</strong> <span id="ocr-doc-alert">Taking Warfarin (Blood Thinners) — Consult MD before extraction</span></p>
+          <p><strong>DUE TREATMENT:</strong> <span id="ocr-doc-reason">Crown Prep — Tooth #36</span></p>
+        </div>
+
+        <div id="ocr-status-box" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800 flex items-center gap-2.5">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-indigo-600 shrink-0"></i>
+          <span>Vision AI parsing handwritten notes &amp; flagging medical risks...</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeOcrModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button id="btn-run-ocr" type="button" onclick="simulateOcrExtraction()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Extract &amp; Add to Live Queue</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: START 14-DAY FREE TRIAL (PHILIPPINES)                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-trial" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">PHDentalDesk.com • 14-Day Free Trial</span>
+          <h3 id="trial-modal-title" class="font-bold text-slate-900 text-base mt-0.5">Start Growth (Multi-Chair)</h3>
+        </div>
+        <button type="button" onclick="closeTrialModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitTrialRequest(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Dental Clinic Name *</label>
+          <input id="trial-clinic-name" type="text" required placeholder="e.g., Taguig Smile Dental Clinic"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile / Viber Number *</label>
+            <input id="trial-phone" type="tel" required placeholder="0917 123 4567"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Payment After Trial</label>
+            <select id="trial-payment-method"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-500">
+              <option value="GCash">GCash</option>
+              <option value="Maya">Maya</option>
+              <option value="QR Ph">QR Ph</option>
+              <option value="BPI / BDO Online Transfer">BPI / BDO Online Transfer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTrialModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Activate 14-Day Free Trial</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT STATE & INTERACTIVITY                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // --- INITIAL PATIENT QUEUE DATA ---
+    const patients = [
+      {
+        id: 'p-101',
+        name: 'Elena Rostova',
+        dob: '1988-09-12',
+        phone: '0917 301 8842',
+        time: '09:15 AM',
+        reason: '6-Month Hygiene Cleaning',
+        insurance: 'Maxicare',
+        policyId: 'MAX-449201',
+        status: 'Cleared for Chair',
+        source: 'QR Mobile Check-In',
+        alerts: ['Penicillin Allergy'],
+        notes: 'Allergic to Penicillin & Amoxicillin. Routine 6-month recall cleaning with Dr. Santos.',
+        isNew: false
+      },
+      {
+        id: 'p-102',
+        name: 'Marcus Sterling',
+        dob: '1979-02-24',
+        phone: '0918 492 1109',
+        time: '09:45 AM',
+        reason: 'Crown / Filling Procedure',
+        insurance: 'Intellicare',
+        policyId: 'INT-773109',
+        status: 'Checked In',
+        source: 'QR Mobile Check-In',
+        alerts: [],
+        notes: 'Porcelain crown seat on tooth #26. No medical contraindications reported.',
+        isNew: false
+      },
+      {
+        id: 'p-103',
+        name: 'Beatrice Holloway',
+        dob: '1954-11-08',
+        phone: '0917 819 4023',
+        time: '10:05 AM',
+        reason: 'Toothache / Emergency',
+        insurance: 'Medicard',
+        policyId: 'MED-330194',
+        status: 'Needs Review',
+        source: 'Tablet Kiosk',
+        alerts: ['Blood Thinners', 'High Blood Pressure'],
+        notes: 'Taking daily Warfarin & Lisinopril. Lower right molar pain; check INR & baseline BP.',
+        isNew: false
+      },
+      {
+        id: 'p-104',
+        name: 'Devon Brooks',
+        dob: '1995-07-19',
+        phone: '0927 620 9914',
+        time: '10:30 AM',
+        reason: 'New Patient Exam',
+        insurance: 'PhilCare',
+        policyId: 'PHL-992811',
+        status: 'Checked In',
+        source: 'QR Mobile Check-In',
+        alerts: ['Latex Sensitivity'],
+        notes: 'Use nitrile gloves & non-latex dam. Full mouth X-rays + comprehensive exam.',
+        isNew: false
+      },
+      {
+        id: 'p-105',
+        name: 'Chloe Lindqvist',
+        dob: '1991-12-03',
+        phone: '0919 741 5530',
+        time: '11:00 AM',
+        reason: '6-Month Hygiene Cleaning',
+        insurance: 'Self-Pay (Cash / GCash)',
+        policyId: 'SELF-PAY',
+        status: 'Checked In',
+        source: 'QR Mobile Check-In',
+        alerts: [],
+        notes: 'Enrolled in in-house wellness membership plan.',
+        isNew: false
+      }
+    ];
+
+    // --- OVERDUE HYGIENE RECALL PATIENTS ---
+    const recallPatients = [
+      {
+        id: 'r-1',
+        name: 'Sarah Jenkins',
+        phone: '0917 219 8840',
+        lastVisit: '7 mos ago',
+        procedure: 'Oral Prophylaxis + Dental Exam',
+        value: 1500,
+        status: 'Ready to Send'
+      },
+      {
+        id: 'r-2',
+        name: 'David Morales',
+        phone: '0918 384 1920',
+        lastVisit: '8 mos ago',
+        procedure: 'Deep Scaling & Periodontal Cleaning',
+        value: 2500,
+        status: 'Ready to Send'
+      },
+      {
+        id: 'r-3',
+        name: 'Hannah Abbott',
+        phone: '0917 602 7741',
+        lastVisit: '10 mos ago',
+        procedure: 'Porcelain Crown #46 + Cleaning',
+        value: 8500,
+        status: 'SMS Sent'
+      },
+      {
+        id: 'r-4',
+        name: 'Liam O’Connor',
+        phone: '0927 910 3328',
+        lastVisit: '6.5 mos ago',
+        procedure: 'Oral Prophylaxis + Bitewing X-Ray',
+        value: 2000,
+        status: 'Ready to Send'
+      },
+      {
+        id: 'r-5',
+        name: 'Priya Nair',
+        phone: '0919 477 6195',
+        lastVisit: '9 mos ago',
+        procedure: 'Oral Prophylaxis + Fluoride Varnish',
+        value: 1800,
+        status: 'Ready to Send'
+      },
+      {
+        id: 'r-6',
+        name: 'Caleb Vance',
+        phone: '0917 832 0419',
+        lastVisit: '7 mos ago',
+        procedure: '6-Month Oral Prophylaxis',
+        value: 1500,
+        status: 'Booked!'
+      }
+    ];
+
+    // --- AI PAPER FOLDER OCR SAMPLES ---
+    const ocrSamples = [
+      {
+        docId: 'Folder #1042',
+        name: 'Arthur Pendelton',
+        dob: '1958-03-14',
+        phone: '0917 904 1122',
+        insurance: 'Maxicare',
+        policyId: 'MAX-99402',
+        alertText: 'Taking Warfarin (Blood Thinners) — Consult MD before extraction',
+        reason: 'Crown Prep — Tooth #36',
+        alerts: ['Blood Thinners'],
+        notes: 'Extracted via AI OCR from Folder #1042: Patient takes Warfarin daily; verify INR prior to invasive treatment.'
+      },
+      {
+        docId: 'Folder #0894',
+        name: 'Evelyn Harper',
+        dob: '1984-06-27',
+        phone: '0918 318 7790',
+        insurance: 'Medicard',
+        policyId: 'MED-61820',
+        alertText: 'SEVERE PENICILLIN ALLERGY + Latex Sensitivity (Nitrile only)',
+        reason: '6-Month Hygiene Cleaning',
+        alerts: ['Penicillin Allergy', 'Latex Sensitivity'],
+        notes: 'Extracted via AI OCR from Folder #0894: Severe hives from Penicillin; strict nitrile-only protocol.'
+      },
+      {
+        docId: 'Folder #1189',
+        name: 'Marcus Vance',
+        dob: '1966-10-09',
+        phone: '0927 549 3301',
+        insurance: 'Intellicare',
+        policyId: 'INT-44108',
+        alertText: 'High Blood Pressure (148/92) — Take resting BP before local anesthetic',
+        reason: 'Root Canal Consult #16',
+        alerts: ['High Blood Pressure'],
+        notes: 'Extracted via AI OCR from Folder #1189: History of hypertension; monitor vitals prior to epinephrine.'
+      }
+    ];
+
+    // --- APP STATE ---
+    let currentMode = 'reception';
+    let queueFilter = 'all';
+    let selectedPatientId = null;
+    let selectedRecallId = 'r-1';
+    let baseCheckins = 12;
+    let recoveredRevenue = 18500;
+    let newCheckinUnreadCount = 0;
+    let isOverviewCollapsed = false;
+    let billingCycle = 'monthly';
+    let activeTrialPlanLabel = 'Growth (Multi-Chair)';
+    let selectedVisitReason = '6-Month Hygiene Cleaning';
+    let selectedMedicalAlerts = [];
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderQueue();
+      renderRecallTable();
+      updateKpis();
+      initSignatureCanvas();
+    });
+
+    // --- COLLAPSIBLE PLATFORM OVERVIEW BANNER ---
+    function toggleOverviewBanner() {
+      isOverviewCollapsed = !isOverviewCollapsed;
+      const body = document.getElementById('platform-overview-body');
+      const label = document.getElementById('label-toggle-overview');
+      const icon = document.getElementById('icon-toggle-overview');
+
+      if (isOverviewCollapsed) {
+        body.classList.add('hidden');
+        label.textContent = 'Show Platform Guide';
+        icon.setAttribute('data-lucide', 'chevron-down');
+      } else {
+        body.classList.remove('hidden');
+        label.textContent = 'Collapse Overview';
+        icon.setAttribute('data-lucide', 'chevron-up');
+      }
+      lucide.createIcons();
+    }
+
+    // --- MODE SWITCHER ---
+    function switchMode(mode) {
+      currentMode = mode;
+      const receptionView = document.getElementById('view-reception');
+      const kioskView = document.getElementById('view-kiosk');
+      const btnReception = document.getElementById('btn-mode-reception');
+      const btnKiosk = document.getElementById('btn-mode-kiosk');
+
+      if (mode === 'reception') {
+        receptionView.classList.remove('hidden');
+        kioskView.classList.add('hidden');
+
+        btnReception.className = 'relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnKiosk.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer';
+
+        newCheckinUnreadCount = 0;
+        updateNewCheckinBadge();
+        renderQueue();
+      } else {
+        receptionView.classList.add('hidden');
+        kioskView.classList.remove('hidden');
+
+        btnKiosk.className = 'flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnReception.className = 'relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 cursor-pointer';
+
+        setTimeout(resizeSignatureCanvas, 50);
+      }
+      lucide.createIcons();
+    }
+
+    function updateNewCheckinBadge() {
+      const badge = document.getElementById('new-checkin-badge');
+      if (newCheckinUnreadCount > 0 && currentMode !== 'reception') {
+        badge.textContent = `+${newCheckinUnreadCount} New`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // --- DASHBOARD SUB-TABS ---
+    function switchDashboardTab(tab) {
+      const tabQueue = document.getElementById('tab-queue');
+      const tabRecall = document.getElementById('tab-recall');
+      const panelQueue = document.getElementById('panel-queue');
+      const panelRecall = document.getElementById('panel-recall');
+
+      const activeClass = 'border-b-2 border-teal-600 py-3 px-1 text-sm font-semibold text-teal-700 flex items-center gap-2 whitespace-nowrap cursor-pointer';
+      const inactiveClass = 'border-b-2 border-transparent py-3 px-1 text-sm font-medium text-slate-500 hover:text-slate-700 hover:border-slate-300 flex items-center gap-2 whitespace-nowrap cursor-pointer';
+
+      if (tab === 'queue') {
+        tabQueue.className = activeClass;
+        tabRecall.className = inactiveClass;
+        panelQueue.classList.remove('hidden');
+        panelRecall.classList.add('hidden');
+      } else {
+        tabRecall.className = activeClass;
+        tabQueue.className = inactiveClass;
+        panelRecall.classList.remove('hidden');
+        panelQueue.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    // --- KPI UPDATES ---
+    function updateKpis() {
+      const totalCheckins = baseCheckins + (patients.length - 5);
+      const alertsCount = patients.filter(p => p.alerts && p.alerts.length > 0).length;
+      const overdueCount = recallPatients.filter(r => r.status !== 'Booked!').length;
+
+      document.getElementById('kpi-checkins').textContent = totalCheckins;
+      document.getElementById('kpi-alerts').textContent = alertsCount;
+      document.getElementById('kpi-recalls-due').textContent = overdueCount;
+      document.getElementById('kpi-revenue').textContent = `₱${recoveredRevenue.toLocaleString()}`;
+      document.getElementById('queue-count-pill').textContent = patients.length;
+      document.getElementById('recall-count-pill').textContent = recallPatients.length;
+
+      const unbookedValue = recallPatients
+        .filter(r => r.status !== 'Booked!')
+        .reduce((sum, r) => sum + r.value, 0);
+      document.getElementById('recall-potential-badge').textContent = `Unbooked Potential: ₱${unbookedValue.toLocaleString()}`;
+    }
+
+    // --- PATIENT QUEUE FILTERING & RENDERING ---
+    function setQueueFilter(filter) {
+      queueFilter = filter;
+      document.getElementById('filter-all').className = filter === 'all'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+
+      document.getElementById('filter-alerts').className = filter === 'alerts'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white cursor-pointer flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer flex items-center gap-1.5';
+
+      document.getElementById('filter-ocr').className = filter === 'ocr'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer';
+
+      renderQueue();
+    }
+
+    function getAlertBadgeHtml(alert) {
+      if (alert.includes('Penicillin') || alert.includes('Blood')) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>${alert}
+        </span>`;
+      }
+      if (alert.includes('Pregnant')) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>${alert}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>${alert}
+      </span>`;
+    }
+
+    function getStatusBadgeHtml(status) {
+      if (status === 'Cleared for Chair') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${status}
+        </span>`;
+      }
+      if (status === 'Needs Review') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>${status}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>${status}
+      </span>`;
+    }
+
+    function renderQueue() {
+      const tbody = document.getElementById('patient-queue-tbody');
+      const searchVal = (document.getElementById('queue-search')?.value || '').toLowerCase();
+
+      const filtered = patients.filter(p => {
+        if (queueFilter === 'alerts' && (!p.alerts || p.alerts.length === 0)) return false;
+        if (queueFilter === 'ocr' && !p.source.includes('OCR')) return false;
+        if (searchVal) {
+          const hay = `${p.name} ${p.reason} ${p.insurance} ${(p.alerts || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-sm text-slate-400">
+              No patients match the selected filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const alertsHtml = (p.alerts && p.alerts.length > 0)
+          ? `<div class="flex flex-wrap gap-1.5">${p.alerts.map(getAlertBadgeHtml).join('')}</div>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">None</span>`;
+
+        const newPill = p.isNew
+          ? `<span class="ml-2 px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-teal-600 text-white rounded">NEW</span>`
+          : '';
+
+        const sourceColor = p.source.includes('OCR') ? 'text-indigo-600' : 'text-slate-400';
+
+        return `
+          <tr onclick="openPatientDrawer('${p.id}')" class="hover:bg-slate-50/90 transition cursor-pointer group ${p.isNew ? 'bg-teal-50/30' : ''}">
+            <td class="py-4 px-5">
+              <div class="font-bold text-slate-900 group-hover:text-teal-700 transition flex items-center">
+                ${p.name} ${newPill}
+              </div>
+              <div class="text-[11px] ${sourceColor} font-medium mt-0.5">
+                ${p.source} • ${p.time}
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="font-medium text-slate-800">${p.reason}</div>
+              <div class="text-xs text-slate-400">${p.phone}</div>
+            </td>
+            <td class="py-4 px-4">
+              ${alertsHtml}
+            </td>
+            <td class="py-4 px-4">
+              <div class="text-xs font-semibold text-slate-800">${p.insurance}</div>
+              <div class="text-[11px] font-mono text-slate-400">${p.policyId}</div>
+            </td>
+            <td class="py-4 px-4">
+              ${getStatusBadgeHtml(p.status)}
+            </td>
+            <td class="py-4 px-5 text-right">
+              <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 group-hover:border-teal-300 group-hover:text-teal-700 transition shadow-2xs">
+                <span>View Chart</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- SLIDE-OVER PATIENT CHART DRAWER ---
+    function openPatientDrawer(id) {
+      selectedPatientId = id;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+
+      p.isNew = false;
+      renderQueue();
+
+      document.getElementById('drawer-source-badge').textContent = p.source;
+      document.getElementById('drawer-time').textContent = p.time;
+      document.getElementById('drawer-name').textContent = p.name;
+      document.getElementById('drawer-meta').textContent = `DOB: ${p.dob} • ${p.phone}`;
+      document.getElementById('drawer-reason').textContent = p.reason;
+      document.getElementById('drawer-insurance').textContent = p.insurance;
+      document.getElementById('drawer-policy').textContent = p.policyId;
+      document.getElementById('drawer-status').textContent = p.status;
+      document.getElementById('drawer-notes').textContent = p.notes || 'No additional notes recorded.';
+
+      const alertsContainer = document.getElementById('drawer-alerts-container');
+      if (p.alerts && p.alerts.length > 0) {
+        alertsContainer.innerHTML = p.alerts.map(getAlertBadgeHtml).join('');
+      } else {
+        alertsContainer.innerHTML = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> No Medical Alerts Flagged
+        </span>`;
+      }
+
+      document.getElementById('drawer-patient').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePatientDrawer() {
+      document.getElementById('drawer-patient').classList.add('hidden');
+      selectedPatientId = null;
+    }
+
+    function markClearedForChair() {
+      if (!selectedPatientId) return;
+      const p = patients.find(item => item.id === selectedPatientId);
+      if (p) {
+        p.status = 'Cleared for Chair';
+        renderQueue();
+        showToast(`${p.name} marked Cleared for Chair!`, 'success');
+        closePatientDrawer();
+      }
+    }
+
+    // --- AI PAPER FOLDER OCR MODAL ---
+    function openOcrModal() {
+      updateOcrPreviewCard();
+      document.getElementById('ocr-status-box').classList.add('hidden');
+      document.getElementById('ocr-scan-laser').classList.add('hidden');
+      document.getElementById('btn-run-ocr').disabled = false;
+      document.getElementById('modal-ocr').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeOcrModal() {
+      document.getElementById('modal-ocr').classList.add('hidden');
+    }
+
+    function updateOcrPreviewCard() {
+      const idx = parseInt(document.getElementById('ocr-sample-select').value, 10);
+      const sample = ocrSamples[idx];
+      document.getElementById('ocr-doc-id').textContent = sample.docId;
+      document.getElementById('ocr-doc-name').textContent = sample.name;
+      document.getElementById('ocr-doc-dob').textContent = sample.dob;
+      document.getElementById('ocr-doc-ins').textContent = `${sample.insurance} (ID: ${sample.policyId})`;
+      document.getElementById('ocr-doc-alert').textContent = sample.alertText;
+      document.getElementById('ocr-doc-reason').textContent = sample.reason;
+    }
+
+    function simulateOcrExtraction() {
+      const idx = parseInt(document.getElementById('ocr-sample-select').value, 10);
+      const sample = ocrSamples[idx];
+
+      const laser = document.getElementById('ocr-scan-laser');
+      const statusBox = document.getElementById('ocr-status-box');
+      const btn = document.getElementById('btn-run-ocr');
+
+      laser.classList.remove('hidden');
+      statusBox.classList.remove('hidden');
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const newPatient = {
+          id: 'p-ocr-' + Date.now(),
+          name: sample.name,
+          dob: sample.dob,
+          phone: sample.phone,
+          time: nowStr,
+          reason: sample.reason,
+          insurance: sample.insurance,
+          policyId: sample.policyId,
+          status: 'Needs Review',
+          source: 'AI Folder OCR',
+          alerts: [...sample.alerts],
+          notes: sample.notes,
+          isNew: true
+        };
+
+        patients.unshift(newPatient);
+        updateKpis();
+        switchDashboardTab('queue');
+        renderQueue();
+        closeOcrModal();
+        showToast(`AI OCR digitized ${sample.name} & flagged "${sample.alerts.join(', ')}"!`, 'success');
+      }, 1250);
+    }
+
+    // --- CHAIRFILL HYGIENE RECALL ENGINE ---
+    function renderRecallTable() {
+      const tbody = document.getElementById('recall-tbody');
+      tbody.innerHTML = recallPatients.map(r => {
+        const isSelected = r.id === selectedRecallId;
+        let statusBadge = '';
+        let actionBtn = '';
+
+        if (r.status === 'Booked!') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <i data-lucide="check-circle-2" class="w-3 h-3"></i> Booked!
+          </span>`;
+          actionBtn = `<span class="text-xs font-semibold text-emerald-600">Confirmed Thu 2:00 PM</span>`;
+        } else if (r.status === 'SMS Sent') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            <i data-lucide="check" class="w-3 h-3"></i> SMS Sent
+          </span>`;
+          actionBtn = `<button type="button" onclick="event.stopPropagation(); simulatePatientBook('${r.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+            Simulate Booking
+          </button>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            Ready to Send
+          </span>`;
+          actionBtn = `<button type="button" onclick="event.stopPropagation(); sendSingleRecallSms('${r.id}')"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition shadow-2xs cursor-pointer">
+            <i data-lucide="send" class="w-3 h-3"></i>
+            <span>Send SMS</span>
+          </button>`;
+        }
+
+        return `
+          <tr onclick="selectRecallPreview('${r.id}')" class="hover:bg-slate-50 transition cursor-pointer ${isSelected ? 'bg-teal-50/40' : ''}">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900">${r.name}</div>
+              <div class="text-[11px] text-slate-400">${r.phone}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="text-xs font-semibold text-slate-800">${r.procedure}</div>
+              <div class="text-[11px] text-amber-600 font-medium">Last visit: ${r.lastVisit}</div>
+            </td>
+            <td class="py-3.5 px-4 font-bold text-slate-800 text-xs">
+              ₱${r.value.toLocaleString()}
+            </td>
+            <td class="py-3.5 px-4">
+              ${statusBadge}
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              ${actionBtn}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSmsPreviewBox();
+      lucide.createIcons();
+    }
+
+    function selectRecallPreview(id) {
+      selectedRecallId = id;
+      renderRecallTable();
+    }
+
+    function updateSmsPreviewBox() {
+      const r = recallPatients.find(item => item.id === selectedRecallId) || recallPatients[0];
+      if (!r) return;
+
+      document.getElementById('sms-preview-body').innerHTML = `
+        Hi <strong class="text-slate-900">${r.name}</strong>! It’s been ${r.lastVisit} since your last visit with Dr. Santos at Taguig Smile Dental. 🦷
+      `;
+      document.getElementById('sms-preview-procedure').innerHTML = `
+        We saved a Thursday slot for your <strong>${r.procedure} (₱${r.value.toLocaleString()})</strong>. Tap below to confirm in 2 taps:
+      `;
+    }
+
+    function sendSingleRecallSms(id) {
+      const r = recallPatients.find(item => item.id === id);
+      if (!r) return;
+      selectedRecallId = id;
+      r.status = 'SMS Sent';
+      renderRecallTable();
+      showToast(`Personalized recall SMS sent to ${r.name} (${r.phone})!`, 'info');
+    }
+
+    function simulatePatientBook(id) {
+      const r = recallPatients.find(item => item.id === id);
+      if (!r || r.status === 'Booked!') return;
+      selectedRecallId = id;
+      r.status = 'Booked!';
+      recoveredRevenue += r.value;
+      updateKpis();
+      renderRecallTable();
+      showToast(`🎉 ${r.name} tapped the SMS link & booked! +₱${r.value.toLocaleString()} recall revenue recovered.`, 'success');
+    }
+
+    function simulatePatientBookedSelected() {
+      if (selectedRecallId) {
+        simulatePatientBook(selectedRecallId);
+      }
+    }
+
+    function runBatchRecallBlast() {
+      const readyList = recallPatients.filter(r => r.status === 'Ready to Send');
+      if (readyList.length === 0) {
+        showToast('All overdue hygiene patients have already received an SMS recall!', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btn-batch-blast');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Sending ${readyList.length} SMS Reminders...</span>`;
+      lucide.createIcons();
+
+      setTimeout(() => {
+        readyList.forEach(r => {
+          r.status = 'SMS Sent';
+        });
+        renderRecallTable();
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Batch SMS Recalls</span>`;
+        lucide.createIcons();
+        showToast(`Batch SMS complete! Sent ${readyList.length} automated recall reminders.`, 'success');
+      }, 850);
+    }
+
+    // --- PATIENT QR CHECK-IN KIOSK LOGIC ---
+    function setKioskFrame(frame) {
+      const wrapper = document.getElementById('kiosk-device-wrapper');
+      const btnTablet = document.getElementById('btn-frame-tablet');
+      const btnMobile = document.getElementById('btn-frame-mobile');
+
+      if (frame === 'mobile') {
+        wrapper.className = 'mx-auto transition-all duration-300 max-w-sm';
+        btnMobile.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnTablet.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        wrapper.className = 'mx-auto transition-all duration-300 max-w-
