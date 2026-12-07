@@ -1,1 +1,1281 @@
+```html
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentalDesk.ca — Simple Front Desk &amp; Recall App for Canadian Dental Clinics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
 
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY TOP NAVIGATION BAR                                          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">DentalDesk<span class="text-teal-600">.ca</span></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">🇨🇦 Canada</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block">Surrey Smile Dental Clinic • Easy Front Desk</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Front Desk View vs Patient Check-In Screen) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+        <button id="btn-mode-desk" type="button" onclick="switchMode('desk')"
+          class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-teal-600"></i>
+          <span>Front Desk View</span>
+          <span id="unread-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-extrabold bg-teal-600 text-white">2</span>
+        </button>
+        <button id="btn-mode-kiosk" type="button" onclick="switchMode('kiosk')"
+          class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="tablet-smartphone" class="w-4 h-4 text-slate-500"></i>
+          <span>Patient Check-In Screen</span>
+        </button>
+      </div>
+
+      <!-- Plans Shortcut -->
+      <button type="button" onclick="scrollToPricing()"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer shrink-0">
+        <span>Plans ($79/mo)</span>
+        <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. COLLAPSIBLE WELCOME & OVERVIEW BANNER                              -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-teal-50/90 via-white to-sky-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Welcome to DentalDesk Canada — Built for Busy Front Desks</h1>
+            <p class="text-xs sm:text-sm text-slate-600">No technical training needed. Replace paper clipboards, scan old folders, and fill empty hygiene chairs in 3 clicks.</p>
+          </div>
+        </div>
+        <button id="btn-toggle-guide" type="button" onclick="toggleGuide()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 self-start sm:self-auto shrink-0 cursor-pointer">
+          <span id="guide-toggle-text">Hide Guide</span>
+          <i id="guide-toggle-icon" data-lucide="chevron-up" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="guide-body" class="p-5 border-t border-slate-100 space-y-4">
+        <!-- 4 Plain-English Utility Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div class="flex items-center gap-2 text-teal-700 font-extrabold text-xs uppercase tracking-wider">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              <span>1. Paperless Check-In</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Patients scan a front-desk QR code or use a lobby iPad to enter CDCP, Sun Life, or Manulife details and sign.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div class="flex items-center gap-2 text-indigo-700 font-extrabold text-xs uppercase tracking-wider">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>2. Scan Paper Folders</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Snap a photo of any manila chart to automatically pull out patient name, phone number, insurance, and allergies.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div class="flex items-center gap-2 text-rose-700 font-extrabold text-xs uppercase tracking-wider">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              <span>3. Medical Safety Alerts</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Penicillin allergies, blood thinners, and heart conditions light up in bright red before the patient sits in the chair.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div class="flex items-center gap-2 text-emerald-700 font-extrabold text-xs uppercase tracking-wider">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>4. 6-Month Cleaning Texts</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">One click sends a friendly Canadian SMS text to overdue hygiene patients so they confirm their cleaning slot.</p>
+          </div>
+        </div>
+
+        <!-- 3 Quick-Launch Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mr-1">Try Right Now:</span>
+          <button type="button" onclick="switchMode('kiosk')"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition cursor-pointer">
+            <i data-lucide="tablet-smartphone" class="w-4 h-4"></i>
+            <span>Open Patient Check-In</span>
+          </button>
+          <button type="button" onclick="openScanModal()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition cursor-pointer">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Scan a Paper Folder</span>
+          </button>
+          <button type="button" onclick="scrollToReminders()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Cleaning Reminders</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. FRONT DESK VIEW (MAIN STAFF WORKSPACE)                             -->
+  <!-- ===================================================================== -->
+  <main id="view-desk" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- 3 Color-Coded Quick Action Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <button type="button" onclick="switchMode('kiosk')"
+        class="text-left p-5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center justify-between gap-4 cursor-pointer">
+        <div class="space-y-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-100">Step 1 • Patient Arrived</span>
+          <h2 class="text-base font-extrabold">Hand Lobby iPad / Show QR</h2>
+          <p class="text-xs text-teal-100">Let patient update health &amp; insurance in 60 seconds.</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="qr-code" class="w-6 h-6"></i>
+        </div>
+      </button>
+
+      <button type="button" onclick="openScanModal()"
+        class="text-left p-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition flex items-center justify-between gap-4 cursor-pointer">
+        <div class="space-y-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-100">Step 2 • Manila Chart</span>
+          <h2 class="text-base font-extrabold">Scan a Paper Folder</h2>
+          <p class="text-xs text-indigo-100">Turn an old paper folder into a clean digital patient card.</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="camera" class="w-6 h-6"></i>
+        </div>
+      </button>
+
+      <button type="button" onclick="scrollToReminders()"
+        class="text-left p-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-between gap-4 cursor-pointer">
+        <div class="space-y-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Step 3 • Fill Chairs</span>
+          <h2 class="text-base font-extrabold">Send Cleaning Reminders</h2>
+          <p class="text-xs text-emerald-100">Text patients due for their 6-month hygiene visit.</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-check" class="w-6 h-6"></i>
+        </div>
+      </button>
+    </div>
+
+    <!-- 4 Plain-English KPI Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold">
+          <span>Patients Waiting Today</span>
+          <i data-lucide="users" class="w-4 h-4 text-teal-600"></i>
+        </div>
+        <p id="kpi-waiting" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">3</p>
+        <p class="text-xs text-slate-500 mt-1">Checked in &amp; ready to review</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold">
+          <span>Medical Warnings Flagged</span>
+          <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+        </div>
+        <p id="kpi-alerts" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2">2</p>
+        <p class="text-xs text-slate-500 mt-1">Allergies or blood thinners</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold">
+          <span>Paper Folders Digitized</span>
+          <i data-lucide="folder-check" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <p id="kpi-scanned" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">142</p>
+        <p class="text-xs text-slate-500 mt-1">Saved to clinic cloud this month</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-bold">
+          <span>Cleaning Revenue Booked</span>
+          <i data-lucide="badge-dollar-sign" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <p id="kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">$1,480</p>
+        <p class="text-xs text-slate-500 mt-1">CAD from 6-month text reminders</p>
+      </div>
+    </div>
+
+    <!-- Today's Patient Queue Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Today's Patient Queue</h2>
+          <p class="text-xs text-slate-500">Review health alerts, verify Canadian dental coverage, and mark patients Ready for Chair.</p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+          <button type="button" onclick="setQueueFilter('all')" id="filter-all"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs cursor-pointer">All Patients</button>
+          <button type="button" onclick="setQueueFilter('waiting')" id="filter-waiting"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">Waiting</button>
+          <button type="button" onclick="setQueueFilter('alerts')" id="filter-alerts"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">Medical Alerts</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Patient &amp; Visit Reason</th>
+              <th class="py-3.5 px-4">Canadian Dental Plan</th>
+              <th class="py-3.5 px-4">Medical Safety Alerts</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-5 text-right">Front Desk Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patient-queue-body" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 6-MONTH CLEANING REMINDERS (HYGIENE RECALL ENGINE) -->
+    <section id="reminders-section" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50/40">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Automatic Hygiene Recall</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">6-Month Cleaning Reminders (Due This Week)</h2>
+          <p class="text-xs text-slate-600">Send a friendly Canadian SMS text with a 2-tap booking confirmation link.</p>
+        </div>
+        <div class="text-left sm:text-right">
+          <span class="text-xs font-bold text-slate-500">Unbooked Hygiene Potential</span>
+          <p id="recall-potential" class="text-xl font-extrabold text-emerald-700">$960 CAD</p>
+        </div>
+      </div>
+
+      <div id="recall-list" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. DIRECT MONTH-TO-MONTH CANADIAN PRICING SECTION (CAD)               -->
+    <!-- ===================================================================== -->
+    <section id="pricing-section" class="pt-4 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200">
+            🇨🇦 Transparent Canadian Pricing
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Flat Monthly Pricing in Canadian Dollars ($ CAD)</h2>
+          <p class="text-sm text-slate-600 max-w-2xl">
+            No per-staff charges, no long-term contracts, and no setup fees. Simple month-to-month billing—one returning cleaning patient covers the entire month.
+          </p>
+        </div>
+
+        <div class="inline-flex items-center gap-2 bg-teal-50 px-4 py-2.5 rounded-2xl border border-teal-200 self-start md:self-auto shrink-0">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600"></i>
+          <span class="text-xs font-extrabold text-teal-900">Month-to-Month • Cancel Anytime</span>
+        </div>
+      </div>
+
+      <!-- 2-Column Canadian Pricing Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- PLAN 1: SOLO CLINIC ($79/mo CAD) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-lg">Solo Clinic • 1–2 Chairs</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-3">Paperless Check-In &amp; Folder Scanner</h3>
+              <p class="text-sm text-slate-500 mt-1">Everything a solo Canadian dental clinic needs to replace paper intake forms.</p>
+            </div>
+
+            <div class="pt-2 pb-4 border-b border-slate-100">
+              <div class="flex items-baseline gap-2">
+                <span class="text-4xl font-extrabold text-slate-900">$79</span>
+                <span class="text-sm font-bold text-slate-500">CAD / month</span>
+              </div>
+              <p class="text-xs text-emerald-700 font-bold mt-1.5">Direct month-to-month subscription • Cancel anytime</p>
+            </div>
+
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                <span><strong>Unlimited</strong> front-desk staff, hygienists &amp; dentists</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                <span>Lobby iPad &amp; QR Phone Check-In (CDCP, Sun Life, Manulife ready)</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                <span><strong>250 Paper Folder Photo Scans / month</strong></span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                <span>High-Visibility Allergy &amp; Blood Thinner Warning Badges</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                <span>Canadian PIPEDA &amp; Provincial Privacy Consent Signatures</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openSignupModal('Solo Clinic', '$79/mo CAD')"
+            class="w-full py-4 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition cursor-pointer">
+            Get Started — $79/mo (Solo Clinic)
+          </button>
+        </div>
+
+        <!-- PLAN 2: MULTI-CHAIR CLINIC ($149/mo CAD) -->
+        <div class="relative bg-white rounded-2xl border-2 border-teal-600 shadow-md p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="absolute -top-3.5 right-6">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-teal-600 text-white shadow-xs">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              <span>Most Popular</span>
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">Multi-Chair Clinic • 3–8 Chairs</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-3">Full Check-In, Folder Scan &amp; Cleaning Reminders</h3>
+              <p class="text-sm text-slate-500 mt-1">Built for busy practices that want automatic 6-month cleaning text reminders.</p>
+            </div>
+
+            <div class="pt-2 pb-4 border-b border-slate-100">
+              <div class="flex items-baseline gap-2">
+                <span class="text-4xl font-extrabold text-slate-900">$149</span>
+                <span class="text-sm font-bold text-slate-500">CAD / month</span>
+              </div>
+              <p class="text-xs text-emerald-700 font-bold mt-1.5">Direct month-to-month subscription • Cancel anytime</p>
+            </div>
+
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span>Everything in <strong>Solo Clinic</strong> for up to 8 dental chairs</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span><strong>500 Automatic Canadian SMS Cleaning Reminders / month</strong></span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span><strong>1,000 Paper Folder Photo Scans / month</strong></span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span>2-Tap Mobile Appointment Confirmation Link for Patients</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span>Free 1-on-1 Front-Desk Onboarding Call (English &amp; French)</span>
+              </li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openSignupModal('Multi-Chair Clinic', '$149/mo CAD')"
+            class="w-full py-4 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold transition shadow-md shadow-teal-600/20 cursor-pointer">
+            Get Started — $149/mo (Multi-Chair Clinic)
+          </button>
+        </div>
+      </div>
+
+      <!-- Canadian Payment Method Badges -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-0.5">
+          <p class="text-sm font-extrabold text-slate-900">Easy Canadian Clinic Payment Options</p>
+          <p class="text-xs text-slate-500">Billed monthly in Canadian Dollars (CAD). Cancel anytime in one click.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-extrabold">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Interac e-Transfer</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs font-extrabold">
+            <i data-lucide="credit-card" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>Visa</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 text-xs font-extrabold">
+            <i data-lucide="credit-card" class="w-3.5 h-3.5 text-rose-600"></i>
+            <span>Mastercard</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-extrabold">
+            <i data-lucide="landmark" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Pre-Authorized Debit</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. PATIENT CHECK-IN SCREEN VIEW (QR STANDEE & 3-STEP WIZARD)          -->
+  <!-- ===================================================================== -->
+  <section id="view-kiosk" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Printable Front-Desk QR Standee Preview -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-lg">Front Desk QR Standee</span>
+          <button type="button" onclick="showToast('Printable QR standee PDF ready for your front counter!')"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print Standee</span>
+          </button>
+        </div>
+
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-4">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-teal-700">Surrey Smile Dental Clinic</p>
+          <h3 class="text-xl font-extrabold text-slate-900">Scan to Check In on Your Phone</h3>
+          <p class="text-xs text-slate-600 max-w-xs mx-auto">No app download needed. Point your iPhone or Android camera at the code below.</p>
+
+          <!-- Clean SVG QR Graphic -->
+          <div class="w-40 h-40 mx-auto bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full text-slate-900" fill="currentColor">
+              <rect x="8" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="15" y="15" width="12" height="12" rx="2"/>
+              <rect x="66" y="8" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="73" y="15" width="12" height="12" rx="2"/>
+              <rect x="8" y="66" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="15" y="73" width="12" height="12" rx="2"/>
+              <rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="12"/>
+              <rect x="42" y="42" width="16" height="16" rx="3" fill="#0d9488"/>
+              <rect x="12" y="44" width="12" height="6"/><rect x="28" y="50" width="6" height="10"/>
+              <rect x="66" y="46" width="10" height="6"/><rect x="82" y="44" width="10" height="12"/>
+              <rect x="46" y="68" width="8" height="8"/><rect x="62" y="66" width="12" height="8"/>
+              <rect x="78" y="74" width="14" height="18" rx="2"/><rect x="48" y="84" width="18" height="8"/>
+            </svg>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-teal-600"></i>
+            <span>dentaldesk.ca/checkin/surrey-smile</span>
+          </div>
+        </div>
+
+        <!-- Device Frame Toggle (Lobby iPad vs Patient Phone) -->
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-600">Preview Screen Size:</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="btn-frame-ipad" type="button" onclick="setDeviceFrame('ipad')"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs cursor-pointer">Lobby iPad</button>
+            <button id="btn-frame-phone" type="button" onclick="setDeviceFrame('phone')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">Patient Phone</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive 3-Step Patient Check-In Wizard -->
+      <div class="lg:col-span-7 flex justify-center">
+        <div id="kiosk-device-wrapper" class="w-full transition-all duration-200 bg-white rounded-3xl border-2 border-slate-200 shadow-lg overflow-hidden">
+          <!-- Kiosk Header -->
+          <div class="px-6 py-4 bg-teal-600 text-white flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-100">Surrey Smile Dental Clinic • Welcome</p>
+              <h2 class="text-lg font-extrabold">Patient Self Check-In</h2>
+            </div>
+            <span id="kiosk-step-pill" class="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">Step 1 of 3</span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="h-1.5 bg-slate-100 w-full">
+            <div id="kiosk-progress" class="h-full bg-teal-500 transition-all duration-300" style="width: 33.3%"></div>
+          </div>
+
+          <form id="kiosk-form" onsubmit="submitPatientCheckin(event)" class="p-6 space-y-5">
+            <!-- STEP 1: Name, Phone & Canadian Dental Insurance -->
+            <div id="kiosk-step-1" class="space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">1. Your Contact &amp; Dental Coverage</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Full Name *</label>
+                  <input id="in-name" type="text" required placeholder="e.g., Claire Tremblay"
+                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Mobile Phone (for SMS) *</label>
+                  <input id="in-phone" type="tel" required placeholder="(604) 555-0148"
+                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Canadian Dental Plan</label>
+                  <select id="in-insurance"
+                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+                    <option value="CDCP (Canadian Dental Care Plan)">CDCP (Canadian Dental Care Plan)</option>
+                    <option value="Sun Life">Sun Life</option>
+                    <option value="Manulife">Manulife</option>
+                    <option value="Canada Life">Canada Life</option>
+                    <option value="Pacific Blue Cross">Pacific Blue Cross</option>
+                    <option value="Green Shield Canada">Green Shield Canada</option>
+                    <option value="No Insurance / Self-Pay">No Insurance / Self-Pay</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Reason for Visit Today</label>
+                  <select id="in-reason"
+                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+                    <option value="6-Month Cleaning & Exam">6-Month Cleaning &amp; Exam</option>
+                    <option value="Toothache / Emergency">Toothache / Emergency</option>
+                    <option value="Filling / Crown">Filling / Crown</option>
+                    <option value="New Patient Exam">New Patient Exam</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="goKioskStep(2)"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold cursor-pointer">
+                  <span>Next: Quick Health Check</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Simple Yes/No Health Toggles -->
+            <div id="kiosk-step-2" class="hidden space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">2. Quick Medical Safety Check</h3>
+              <p class="text-xs text-slate-500">Tap Yes or No so your dentist and hygienist keep you safe.</p>
+
+              <div class="space-y-3">
+                <label class="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <div>
+                    <p class="text-sm font-extrabold text-slate-900">Allergic to Penicillin, Latex, or Freezing?</p>
+                    <p class="text-xs text-slate-500">Flags a bright red warning on the dentist's screen</p>
+                  </div>
+                  <input id="in-allergy" type="checkbox" class="w-5 h-5 accent-rose-600 rounded cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                  <div>
+                    <p class="text-sm font-extrabold text-slate-900">Taking Blood Thinners or Heart Medication?</p>
+                    <p class="text-xs text-slate-500">Includes Aspirin, Eliquis, Warfarin, or blood pressure pills</p>
+                  </div>
+                  <input id="in-thinner" type="checkbox" class="w-5 h-5 accent-rose-600 rounded cursor-pointer" />
+                </label>
+
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Any Other Allergies or Notes (Optional)</label>
+                  <input id="in-notes" type="text" placeholder="e.g., Sensitive upper left molar"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between">
+                <button type="button" onclick="goKioskStep(1)"
+                  class="px-4 py-3 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">Back</button>
+                <button type="button" onclick="goKioskStep(3)"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold cursor-pointer">
+                  <span>Next: Privacy &amp; Signature</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Canadian PIPEDA Consent & Signature Pad -->
+            <div id="kiosk-step-3" class="hidden space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">3. Canadian Privacy Consent &amp; Signature</h3>
+
+              <label class="flex items-start gap-3 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs text-slate-700 cursor-pointer">
+                <input id="in-pipeda" type="checkbox" checked required class="w-4 h-4 mt-0.5 accent-teal-600 rounded shrink-0" />
+                <span>I consent to <strong>Surrey Smile Dental Clinic</strong> collecting my health and dental insurance information in accordance with Canadian privacy law (<strong>PIPEDA</strong>) for my dental care and billing.</span>
+              </label>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-700">Sign Below with Finger or Mouse *</span>
+                  <button type="button" onclick="clearSignature()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Clear Signature</button>
+                </div>
+                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden">
+                  <canvas id="sig-canvas" class="w-full h-32 block touch-none cursor-crosshair"></canvas>
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between">
+                <button type="button" onclick="goKioskStep(2)"
+                  class="px-4 py-3 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">Back</button>
+                <button type="submit"
+                  class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Complete Check-In</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SCAN A PAPER FOLDER (AI CHART READER SIMULATION)             -->
+  <!-- ===================================================================== -->
+  <div id="modal-scan" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/70">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-5 h-5 text-indigo-600"></i>
+          <h3 class="font-extrabold text-slate-900 text-base">Scan a Paper Folder</h3>
+        </div>
+        <button type="button" onclick="closeScanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600">
+          Hold any manila patient folder up to your webcam or iPad camera. DentalDesk reads the handwriting and creates a digital patient card automatically.
+        </p>
+
+        <!-- Sample Extracted Folder Preview -->
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">Sample Folder Ready to Import</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">99% Match</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div><span class="text-slate-500">Patient:</span> <strong class="text-slate-900">Gordon MacLeod</strong></div>
+            <div><span class="text-slate-500">Phone:</span> <strong class="text-slate-900">(604) 555-0174</strong></div>
+            <div><span class="text-slate-500">Plan:</span> <strong class="text-slate-900">Pacific Blue Cross</strong></div>
+            <div><span class="text-slate-500">Alert:</span> <strong class="text-rose-600">Latex Allergy</strong></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeScanModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="button" onclick="importScannedFolder()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Save Folder &amp; Add to Queue</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SEND 6-MONTH CLEANING REMINDER SMS                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-sms" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+        <div class="flex items-center gap-2">
+          <i data-lucide="message-square" class="w-5 h-5 text-emerald-600"></i>
+          <h3 class="font-extrabold text-slate-900 text-base">Send Cleaning Reminder Text</h3>
+        </div>
+        <button type="button" onclick="closeSmsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="text-xs text-slate-600">
+          Sending to <strong id="sms-target-name" class="text-slate-900">Patient</strong> (<span id="sms-target-phone"></span>)
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-800 leading-relaxed">
+          <p id="sms-preview-text"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeSmsModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="button" onclick="confirmSendSms()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Text &amp; Simulate Reply</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DIRECT PLAN SIGNUP (CANADA MONTH-TO-MONTH)                   -->
+  <!-- ===================================================================== -->
+  <div id="modal-signup" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">🇨🇦 DentalDesk.ca • Monthly Plan</span>
+          <h3 id="signup-modal-title" class="font-extrabold text-slate-900 text-base mt-0.5">Get Started — Multi-Chair Clinic</h3>
+        </div>
+        <button type="button" onclick="closeSignupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitSignupForm(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Dental Clinic Name *</label>
+          <input id="signup-clinic" type="text" required placeholder="e.g., Surrey Smile Dental Clinic"
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Clinic Phone *</label>
+            <input id="signup-phone" type="tel" required placeholder="(604) 555-0199"
+              class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Province</label>
+            <select id="signup-province"
+              class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+              <option>British Columbia (BC)</option>
+              <option>Ontario (ON)</option>
+              <option>Alberta (AB)</option>
+              <option>Quebec (QC)</option>
+              <option>Manitoba (MB)</option>
+              <option>Saskatchewan (SK)</option>
+              <option>Nova Scotia (NS)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Preferred Monthly Payment</label>
+          <select id="signup-payment"
+            class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-600">
+            <option>Interac e-Transfer</option>
+            <option>Visa / Mastercard</option>
+            <option>Pre-Authorized Debit</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeSignupModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="signup-submit-text">Get Started — $149/mo</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: VIEW PATIENT CARD                                  -->
+  <!-- ===================================================================== -->
+  <div id="drawer-patient" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col justify-between overflow-y-auto">
+      <div class="p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">Digital Patient Card</span>
+            <h3 id="drawer-name" class="text-xl font-extrabold text-slate-900 mt-0.5">Patient Name</h3>
+          </div>
+          <button type="button" onclick="closePatientDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="drawer-alerts-box"></div>
+
+        <div class="space-y-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-xs font-bold text-slate-500">Mobile Phone</p>
+            <p id="drawer-phone" class="font-extrabold text-slate-900 mt-0.5"></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-xs font-bold text-slate-500">Canadian Dental Plan</p>
+            <p id="drawer-insurance" class="font-extrabold text-slate-900 mt-0.5"></p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-xs font-bold text-slate-500">Visit Reason &amp; Notes</p>
+            <p id="drawer-notes" class="font-semibold text-slate-800 mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+        <button type="button" onclick="closePatientDrawer()"
+          class="px-4 py-3 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">Close</button>
+        <button id="drawer-ready-btn" type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+          Mark Ready for Chair
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-bold">
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <script>
+    // --- INITIAL DEMO DATA (CANADIAN DENTAL CLINIC) ---
+    let patients = [
+      {
+        id: 1,
+        name: 'Liam MacPherson',
+        phone: '(604) 555-0119',
+        reason: '6-Month Cleaning & Exam',
+        insurance: 'Sun Life',
+        alerts: ['Penicillin Allergy'],
+        notes: 'Checked in via lobby iPad. Prefers morning hygiene appointments.',
+        status: 'Waiting',
+        unread: true
+      },
+      {
+        id: 2,
+        name: 'Priya Sidhu',
+        phone: '(778) 555-0183',
+        reason: 'New Patient Exam & X-Rays',
+        insurance: 'CDCP (Canadian Dental Care Plan)',
+        alerts: ['Blood Thinner (Eliquis)'],
+        notes: 'CDCP card verified at front desk. PIPEDA signed.',
+        status: 'Waiting',
+        unread: true
+      },
+      {
+        id: 3,
+        name: 'Marc-Antoine Gagnon',
+        phone: '(604) 555-0162',
+        reason: 'Crown Seat — Tooth #36',
+        insurance: 'Manulife',
+        alerts: [],
+        notes: 'No medical alerts. Ready for Dr. Chen.',
+        status: 'Waiting',
+        unread: false
+      },
+      {
+        id: 4,
+        name: 'Hannah Wong',
+        phone: '(604) 555-0140',
+        reason: '6-Month Cleaning & Polish',
+        insurance: 'Canada Life',
+        alerts: [],
+        notes: 'Cleared for Chair #2.',
+        status: 'Ready for Chair',
+        unread: false
+      }
+    ];
+
+    let recalls = [
+      { id: 101, name: 'David Kowalski', phone: '(604) 555-0191', due: '6 Months Overdue', value: 240, booked: false },
+      { id: 102, name: 'Mei-Ling Chan', phone: '(778) 555-0134', due: 'Due This Week', value: 240, booked: false },
+      { id: 103, name: 'Tyler Beaulieu', phone: '(604) 555-0155', due: '7 Months Overdue', value: 240, booked: false },
+      { id: 104, name: 'Sonia Gill', phone: '(778) 555-0177', due: 'Due Next Week', value: 240, booked: false }
+    ];
+
+    let queueFilter = 'all';
+    let scannedCount = 142;
+    let recoveredRevenue = 1480;
+    let activeSmsRecallId = null;
+    let activeSignupPlan = 'Multi-Chair Clinic ($149/mo CAD)';
+
+    // --- SAFE ICON RENDERER ---
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // --- TOAST NOTIFICATION ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    // --- MODE SWITCHER (FRONT DESK vs PATIENT CHECK-IN) ---
+    function switchMode(mode) {
+      const deskView = document.getElementById('view-desk');
+      const kioskView = document.getElementById('view-kiosk');
+      const btnDesk = document.getElementById('btn-mode-desk');
+      const btnKiosk = document.getElementById('btn-mode-kiosk');
+
+      if (mode === 'desk') {
+        deskView.classList.remove('hidden');
+        kioskView.classList.add('hidden');
+        btnDesk.className = 'inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnKiosk.className = 'inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        deskView.classList.add('hidden');
+        kioskView.classList.remove('hidden');
+        btnKiosk.className = 'inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnDesk.className = 'inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        resizeSignatureCanvas();
+      }
+      refreshIcons();
+    }
+
+    // --- COLLAPSIBLE GUIDE BANNER ---
+    function toggleGuide() {
+      const body = document.getElementById('guide-body');
+      const text = document.getElementById('guide-toggle-text');
+      const icon = document.getElementById('guide-toggle-icon');
+      const isHidden = body.classList.toggle('hidden');
+      text.textContent = isHidden ? 'Show Guide' : 'Hide Guide';
+      icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
+      refreshIcons();
+    }
+
+    function scrollToPricing() {
+      switchMode('desk');
+      document.getElementById('pricing-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToReminders() {
+      switchMode('desk');
+      document.getElementById('reminders-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- RENDER PATIENT QUEUE & KPIS ---
+    function setQueueFilter(filter) {
+      queueFilter = filter;
+      ['all', 'waiting', 'alerts'].forEach(f => {
+        const btn = document.getElementById('filter-' + f);
+        btn.className = f === filter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const tbody = document.getElementById('patient-queue-body');
+      const filtered = patients.filter(p => {
+        if (queueFilter === 'waiting') return p.status === 'Waiting';
+        if (queueFilter === 'alerts') return p.alerts.length > 0;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map(p => {
+        const alertHtml = p.alerts.length
+          ? p.alerts.map(a => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-200"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>${a}</span>`).join(' ')
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">No Alerts</span>`;
+
+        const statusHtml = p.status === 'Ready for Chair'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Ready for Chair</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Waiting</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-4 px-5">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-slate-900">${p.name}</span>
+                ${p.unread ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800">NEW</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${p.reason} • ${p.phone}</div>
+            </td>
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">${p.insurance}</span>
+            </td>
+            <td class="py-4 px-4">${alertHtml}</td>
+            <td class="py-4 px-4">${statusHtml}</td>
+            <td class="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" onclick="openPatientDrawer(${p.id})"
+                class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">
+                View Card
+              </button>
+              ${p.status === 'Waiting' ? `
+                <button type="button" onclick="markReady(${p.id})"
+                  class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer">
+                  Ready for Chair
+                </button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Update KPIs & unread badge
+      const waitingCount = patients.filter(p => p.status === 'Waiting').length;
+      const alertCount = patients.filter(p => p.alerts.length > 0).length;
+      const unreadCount = patients.filter(p => p.unread).length;
+
+      document.getElementById('kpi-waiting').textContent = waitingCount;
+      document.getElementById('kpi-alerts').textContent = alertCount;
+      document.getElementById('kpi-scanned').textContent = scannedCount;
+      document.getElementById('kpi-revenue').textContent = '$' + recoveredRevenue.toLocaleString();
+
+      const badge = document.getElementById('unread-badge');
+      badge.textContent = unreadCount;
+      badge.classList.toggle('hidden', unreadCount === 0);
+
+      refreshIcons();
+    }
+
+    function markReady(id) {
+      const p = patients.find(item => item.id === id);
+      if (p) {
+        p.status = 'Ready for Chair';
+        p.unread = false;
+        renderQueue();
+        showToast(`${p.name} marked Ready for Chair!`);
+      }
+    }
+
+    // --- VIEW PATIENT CARD DRAWER ---
+    function openPatientDrawer(id) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      p.unread = false;
+      renderQueue();
+
+      document.getElementById('drawer-name').textContent = p.name;
+      document.getElementById('drawer-phone').textContent = p.phone;
+      document.getElementById('drawer-insurance').textContent = p.insurance;
+      document.getElementById('drawer-notes').textContent = `${p.reason} — ${p.notes}`;
+
+      const alertsBox = document.getElementById('drawer-alerts-box');
+      alertsBox.innerHTML = p.alerts.length
+        ? `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-extrabold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i><span>Medical Warning: ${p.alerts.join(', ')}</span></div>`
+        : `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">No medical allergies or blood thinners reported.</div>`;
+
+      const readyBtn = document.getElementById('drawer-ready-btn');
+      readyBtn.onclick = () => {
+        markReady(p.id);
+        closePatientDrawer();
+      };
+
+      document.getElementById('drawer-patient').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closePatientDrawer() {
+      document.getElementById('drawer-patient').classList.add('hidden');
+    }
+
+    // --- SCAN A PAPER FOLDER MODAL ---
+    function openScanModal() {
+      document.getElementById('modal-scan').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeScanModal() {
+      document.getElementById('modal-scan').classList.add('hidden');
+    }
+
+    function importScannedFolder() {
+      scannedCount += 1;
+      patients.unshift({
+        id: Date.now(),
+        name: 'Gordon MacLeod',
+        phone: '(604) 555-0174',
+        reason: 'Scanned Paper Folder • Checkup',
+        insurance: 'Pacific Blue Cross',
+        alerts: ['Latex Allergy'],
+        notes: 'Digitized from paper manila folder in 2 seconds.',
+        status: 'Waiting',
+        unread: true
+      });
+      closeScanModal();
+      switchMode('desk');
+      renderQueue();
+      showToast('Paper folder for Gordon MacLeod digitized and added to queue!');
+    }
+
+    // --- 6-MONTH CLEANING REMINDERS ---
+    function renderRecalls() {
+      const list = document.getElementById('recall-list');
+      const unbooked = recalls.filter(r => !r.booked);
+      const potential = unbooked.reduce((sum, r) => sum + r.value, 0);
+      document.getElementById('recall-potential').textContent = `$${potential.toLocaleString()} CAD`;
+
+      list.innerHTML = recalls.map(r => `
+        <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-900">${r.name}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.booked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${r.booked ? 'Cleaning Booked ($240 CAD)' : r.due}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${r.phone} • 6-Month Hygiene &amp; Polish ($${r.value} CAD)</p>
+          </div>
+          <div>
+            ${r.booked
+              ? `<span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700"><i data-lucide="check-circle-2" class="w-4 h-4"></i>Confirmed via SMS</span>`
+              : `<button type="button" onclick="openSmsModal(${r.id})" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"><i data-lucide="send" class="w-3.5 h-3.5"></i><span>Send Reminder Text</span></button>`}
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    function openSmsModal(id) {
+      const r = recalls.find(item => item.id === id);
+      if (!r) return;
+      activeSmsRecallId = id;
+      document.getElementById('sms-target-name').textContent = r.name;
+      document.getElementById('sms-target-phone').textContent = r.phone;
+      document.getElementById('sms-preview-text').textContent =
+        `Hi ${r.name.split(' ')[0]}! It's Surrey Smile Dental Clinic. You're due for your 6-month cleaning. Tap here to confirm Thu at 10:30 AM or pick another time: dentaldesk.ca/book/surrey-smile`;
+      document.getElementById('modal-sms').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeSmsModal() {
+      document.getElementById('modal-sms').classList.add('hidden');
+    }
+
+    function confirmSendSms() {
+      const r = recalls.find(item => item.id === activeSmsRecallId);
+      if (r && !r.booked) {
+        r.booked = true;
+        recoveredRevenue += r.value;
+        renderRecalls();
+        renderQueue();
+        showToast(`SMS sent! ${r.name} confirmed their cleaning (+$${r.value} CAD).`);
+      }
+      closeSmsModal();
+    }
+
+    // --- PATIENT CHECK-IN WIZARD & SIGNATURE PAD ---
+    function setDeviceFrame(frame) {
+      const wrapper = document.getElementById('kiosk-device-wrapper');
+      const btnIpad = document.getElementById('btn-frame-ipad');
+      const btnPhone = document.getElementById('btn-frame-phone');
+      if (frame === 'phone') {
+        wrapper.classList.add('max-w-sm');
+        btnPhone.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs cursor-pointer';
+        btnIpad.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        wrapper.classList.remove('max-w-sm');
+        btnIpad.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs cursor-pointer';
+        btnPhone.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+      resizeSignatureCanvas();
+    }
+
+    function goKioskStep(step) {
+      [1, 2, 3].forEach(s => {
+        document.getElementById('kiosk-step-' + s).classList.toggle('hidden', s !== step);
+      });
+      document.getElementById('kiosk-step-pill').textContent = `Step ${step} of 3`;
+      document.getElementById('kiosk-progress').style.width = `${(step / 3) * 100}%`;
+      if (step === 3) resizeSignatureCanvas();
+    }
+
+    // HTML5 Canvas Signature Pad
+    const sigCanvas = document.getElementById('sig-canvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    let isDrawing = false;
+
+    function resizeSignatureCanvas() {
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        sigCanvas.width = rect.width;
+        sigCanvas.height = rect.height;
+        sigCtx.strokeStyle = '#0f172a';
+        sigCtx.lineWidth = 2.5;
+        sigCtx.lineCap = 'round';
+      }
+    }
+
+    function getCanvasPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    sigCanvas.addEventListener('mousedown', e => { isDrawing = true; const p = getCanvasPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
+    sigCanvas.addEventListener('mousemove', e => { if (!isDrawing) return; const p = getCanvasPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+
+    sigCanvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; const p = getCanvasPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); }, { passive: false });
+    sigCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!isDrawing) return; const p = getCanvasPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); }, { passive: false });
+    sigCanvas.addEventListener('touchend', () => { isDrawing = false; });
+
+    function clearSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+
+    function submitPatientCheckin(e) {
+      e.preventDefault();
+      const name = document.getElementById('in-name').value.trim() || 'Walk-In Patient';
+      const phone = document.getElementById('in-phone').value.trim() || '(604) 555-0100';
+      const insurance = document.getElementById('in-insurance').value;
+      const reason = document.getElementById('in-reason').value;
+      const notes = document.getElementById('in-notes').value.trim() || 'Signed PIPEDA privacy consent on check-in.';
+      const alerts = [];
+      if (document.getElementById('in-allergy').checked) alerts.push('Allergy Reported');
+      if (document.getElementById('in-thinner').checked) alerts.push('Blood Thinner / Heart Meds');
+
+      patients.unshift({
+        id: Date.now(),
+        name,
+        phone,
+        reason,
+        insurance,
+        alerts,
+        notes,
+        status: 'Waiting',
+        unread: true
+      });
+
+      document.getElementById('kiosk-form').reset();
+      clearSignature();
+      goKioskStep(1);
+      switchMode('desk');
+      renderQueue();
+      showToast(`${name} checked in! Live Front Desk queue updated.`);
+    }
+
+    // --- DIRECT MONTH-TO-MONTH SIGNUP MODAL ---
+    function openSignupModal(planName, rateText) {
+      activeSignupPlan = `${planName} (${rateText})`;
+      document.getElementById('signup-modal-title').textContent = `Get Started — ${planName} (${rateText})`;
+      document.getElementById('signup-submit-text').textContent = `Get Started — ${rateText}`;
+      document.getElementById('modal-signup').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeSignupModal() {
+      document.getElementById('modal-signup').classList.add('hidden');
+    }
+
+    function submitSignupForm(e) {
+      e.preventDefault();
+      const clinic = document.getElementById('signup-clinic').value.trim() || 'Your Clinic';
+      closeSignupModal();
+      showToast(`Welcome ${clinic}! Your ${activeSignupPlan} account request is ready.`);
+    }
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      renderQueue();
+      renderRecalls();
+      refreshIcons();
+    });
+    window.addEventListener('resize', resizeSignatureCanvas);
+  </script>
+</body>
+</html>
+```
